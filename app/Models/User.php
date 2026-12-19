@@ -10,7 +10,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'phone',
+    'country',
+    'photo',
+    'proof_document'
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,6 +35,21 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_approved'=> 'boolean',
+            'is_blocked' => 'boolean',
         ];
+    }
+    public function houses(){
+        // hadi kat3ni anaho had user($this) ye9dar ikon 3endo many houses mn model (House)
+        return $this->hasMany(House::class);
+    }
+    public function houseBookings(){
+        return $this->hasMany(HouseBooking::class);
+    }
+    public function favouriteHouses(){
+        return $this->hasMany(House::class);
+    }
+    public function reviews(){
+        return $this->hasMany(Review::class); 
     }
 }

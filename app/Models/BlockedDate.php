@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 use Override;
 
 class BlockedDate extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'house_id',
         'start_date',

@@ -16,6 +16,7 @@ use Illuminate\Notifications\Notifiable;
     'password',
     'phone',
     'country',
+    // 'role',
     'photo',
     'proof_document'
 ])]
@@ -47,7 +48,7 @@ class User extends Authenticatable
         return $this->hasMany(HouseBooking::class);
     }
     public function favouriteHouses(){
-        return $this->hasMany(House::class);
+        return $this->belongsToMany(House::class);
     }
     public function reviews(){
         return $this->hasMany(Review::class); 

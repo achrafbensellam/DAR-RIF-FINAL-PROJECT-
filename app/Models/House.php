@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Override;
 
 class House extends Model
 {
+    use HasFactory;
+    
     protected $fillable = [
         'user_id',
         'neighborhood_id',
@@ -16,11 +19,11 @@ class House extends Model
         'address',
         'rooms',
         'beds',
-        'bethrooms',
+        'bathrooms',
         'max_guests',
         'price_per_night',
         'summer_price_per_night',
-        'mothly_price',
+        'monthly_price',
         'cleaning_fee',
         'min_nights',
     ];
@@ -56,7 +59,7 @@ class House extends Model
     {
         return $this->belongsTo(Neighborhood::class);
     }
-    public function amenitys()
+    public function amenities()
     {
         return $this->belongsToMany(Amenity::class);
     }

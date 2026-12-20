@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Override;
 
 class HouseBooking extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'house_id',
         'user_id',

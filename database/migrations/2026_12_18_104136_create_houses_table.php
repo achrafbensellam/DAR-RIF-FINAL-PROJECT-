@@ -21,14 +21,15 @@ return new class extends Migration
             $table->string('address');
             $table->integer('rooms');
             $table->integer('beds');
-            $table->integer('bethrooms');
+            $table->integer('bathrooms');
             $table->integer('max_guests');
             $table->decimal('price_per_night',8,2);
             $table->decimal('summer_price_per_night',8,2)->nullable();
-            $table->decimal('mothly_price',10,2)->nullable();
+            $table->decimal('monthly_price',10,2)->nullable();
             $table->decimal('cleaning_fee',8,2);
             $table->integer('min_nights')->default(2);
             $table->boolean('is_published')->default(false);
+            $table->boolean('is_approved')->default(false);
             $table->timestamps();
         });
     }

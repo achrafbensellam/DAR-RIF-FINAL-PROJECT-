@@ -9,7 +9,7 @@ use Override;
 class House extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'user_id',
         'neighborhood_id',
@@ -32,6 +32,11 @@ class House extends Model
     {
         return [
             'is_approved' => 'boolean',
+            'is_published' => 'boolean',
+            'price_per_night' => 'decimal:2',
+            'summer_price_per_night' => 'decimal:2',
+            'monthly_price' => 'decimal:2',
+            'cleaning_fee' => 'decimal:2',
         ];
     }
     public function user()
@@ -51,13 +56,13 @@ class House extends Model
     {
         return $this->hasMany(BlockedDate::class);
     }
-    public function housePhoto()
+    public function photos()
     {
         return $this->hasMany(HousePhoto::class);
     }
-    public function neighborHoods()
+    public function neighborHood()
     {
-        return $this->belongsTo(Neighborhood::class);
+        return $this->belongsTo(Neighborhood::class,'neighborhood_id');
     }
     public function amenities()
     {

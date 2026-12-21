@@ -9,3 +9,8 @@ import './navbar';
 import './hero';
 import './house-card';
 import './how-it-works';
+import './neighborhoods';
+import './why-darrif';
+import './customer-reviews';
+import './become-a-host';
+import './footer';

@@ -16,7 +16,7 @@ class Neighborhood extends Model
     'beach_distance_km',
     'photo',
    ];
-   public function house(){
+   public function houses(){
       return $this->hasMany(House::class); 
    }
 }

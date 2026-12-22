@@ -1,89 +1,3 @@
-{{-- @props(['house'])
-
-<article
-    data-house-card
-    class="group relative overflow-hidden rounded-2xl
-           bg-white border border-slate-100 shadow-sm
-           transition-shadow duration-300 hover:shadow-xl">
-
-   
-    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
-
-        <img
-            src="{{ asset($house->photos->first()?->path ?? 'houses/default.jpg') }}"
-            alt="{{ $house->title }}"
-            loading="lazy"
-            class="h-full w-full object-cover
-                   motion-safe:transition-transform
-                   motion-safe:duration-500
-                   motion-safe:group-hover:scale-105"
-        >
-
-       
-        <div class="absolute bottom-3 left-3 rounded-full
-                    bg-white px-4 py-2 shadow-sm">
-
-            <span class="font-bold text-[#072237]">
-                {{ number_format($house->price_per_night, 0) }} MAD
-            </span>
-
-            <span class="text-xs text-slate-500">
-                / night
-            </span>
-
-        </div>
-
-    </div>
-
-   
-    <div class="p-5">
-
-        <h3 class="truncate text-lg font-bold text-[#072237]">
-            {{ $house->title }}
-        </h3>
-
-    
-        <div class="mt-2 flex items-center gap-2 text-sm text-slate-500">
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke-width="1.7"
-                 stroke="currentColor"
-                 class="h-5 w-5 text-cyan-700"
-                 aria-hidden="true">
-
-                <path stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z"/>
-
-                <circle cx="12" cy="9" r="2.5"/>
-
-            </svg>
-
-            <span>
-                {{ $house->neighborhood?->name }}, Al Hoceima
-            </span>
-
-        </div>
-
-        
-        <div class="mt-4 flex flex-wrap items-center
-                    justify-between gap-2 border-t
-                    border-slate-100 pt-4 text-sm
-                    text-slate-600">
-
-            <span>{{ $house->beds }} Beds</span>
-
-            <span>{{ $house->bathrooms }} Baths</span>
-
-            <span>{{ $house->max_guests }} Guests</span>
-
-        </div>
-
-    </div>
-
-</article> --}}
 @props(['house'])
 @php
     $cover = $house->photos->sortBy('position')->pluck('path')
@@ -114,7 +28,7 @@
                 @endif
             </div>
             <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                <p><strong class="text-lg font-extrabold">{{ rtrim(rtrim(number_format($house->price_per_night, 2), '0'), '.') }} MAD</strong> <span class="text-xs text-slate-500">/ night</span></p>
+                <p><strong class="text-lg font-extrabold">{{ rtrim(rtrim(number_format($house->search_rate ?? $house->price_per_night, 2), '0'), '.') }} MAD</strong> <span class="text-xs text-slate-500">/ night</span></p>
                 <button type="button" data-open hidden aria-label="View details for {{ $house->title }}"
                     class="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[#072237] text-white hover:bg-cyan-800 focus-visible:ring-4 focus-visible:ring-cyan-300"><svg class="h-4 w-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
             </div>
@@ -125,7 +39,7 @@
         <img src="{{ asset($cover) }}" data-fallback="{{ asset('houses/default.jpg') }}" alt="{{ $house->title }}" loading="lazy" class="max-h-60 w-full object-cover">
         <div class="space-y-4 p-6">
             <h3 class="text-2xl font-bold">{{ $house->title }}</h3>
-            <p>{{ $house->neighborhood?->name ?? 'Al Hoceima' }} · {{ rtrim(rtrim(number_format($house->price_per_night, 2), '0'), '.') }} MAD / night</p>
+            <p>{{ $house->neighborhood?->name ?? 'Al Hoceima' }} · {{ rtrim(rtrim(number_format($house->search_rate ?? $house->price_per_night, 2), '0'), '.') }} MAD / night</p>
             <p class="text-sm leading-relaxed text-slate-600">{{ $house->description }}</p>
             <div class="flex flex-wrap gap-2">@forelse ($house->amenities as $amenity)
                     <x-stay-amenity :name="$amenity->name" />

@@ -7,14 +7,14 @@
             <div class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-900/40 px-4 py-2 text-xs font-semibold md:text-sm"><span class="h-2 w-2 rounded-full bg-[#25cdf7]"></span>Al Hoceima, Morocco</div>
             <h1 class="my-4 text-[clamp(2.4rem,10.8vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.05em] lg:text-[clamp(4rem,5.7vw,6.375rem)]">Find your next<br>coastal home</h1>
             <p class="max-w-sm text-base font-medium leading-relaxed md:max-w-xl md:text-lg">Discover apartments and villas for rent along<br class="hidden md:block"> the Mediterranean coast of Al Hoceima.</p>
-            <form class="mt-7 grid w-full max-w-[840px] grid-cols-2 items-center gap-2 rounded-3xl bg-white p-3 text-slate-900 shadow-xl md:grid-cols-[1.3fr_1fr_1fr_0.85fr] lg:grid-cols-[1.35fr_1fr_1fr_0.85fr_auto] lg:gap-0 lg:rounded-full lg:p-2" id="finder" role="search" method="GET" action="{{ url('/houses') }}">
+            <form class="mt-7 grid w-full max-w-[840px] grid-cols-2 items-center gap-2 rounded-3xl bg-white p-3 text-slate-900 shadow-xl md:grid-cols-[1.3fr_1fr_1fr_0.85fr] lg:grid-cols-[1.35fr_1fr_1fr_0.85fr_auto] lg:gap-0 lg:rounded-full lg:p-2" id="finder" role="search" method="GET" action="{{ route('houses.index') }}">
                 <label class="grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-center gap-x-1.5 rounded-lg px-1 py-1 text-xs font-bold focus-within:ring-2 focus-within:ring-cyan-700 md:rounded-none md:px-2 lg:px-3 col-span-2 md:col-span-1 md:border-r md:border-slate-200"><svg class="h-5 w-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
                     <span>Where</span>
                     <select class="min-h-[30px] w-full min-w-0 cursor-pointer border-0 bg-transparent appearance-auto bg-none p-0 text-sm font-medium text-slate-600 focus:outline-none focus:ring-0 col-start-2 " name="neighborhood">
                         <option value="">All neighborhoods</option>
-                        <option>Quemado</option>
-                        <option>Sabadia</option>
-                        <option>Mirador</option>
+                        @foreach ($neighborhoods as $area)
+                            <option value="{{ $area->name }}">{{ $area->name }}</option>
+                        @endforeach
                     </select>
                 </label>
                 <label class="grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-center gap-x-1.5 rounded-lg px-1 py-1 text-xs font-bold focus-within:ring-2 focus-within:ring-cyan-700 md:rounded-none md:px-2 lg:px-3 md:border-r md:border-slate-200"><svg class="h-5 w-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V21H3ZM7 3v5m10-5v5M3 11h18"/></svg>

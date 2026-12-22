@@ -14,3 +14,6 @@ import './why-darrif';
 import './customer-reviews';
 import './become-a-host';
 import './footer';
+import './rental-filters';
+import './entry-door';
+import './register-keys';

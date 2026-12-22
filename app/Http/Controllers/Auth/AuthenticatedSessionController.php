@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -22,14 +23,28 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+   public function store(LoginRequest $request): RedirectResponse|JsonResponse
+{
+    // Vérifier email et password
+    $request->authenticate();
 
-        $request->session()->regenerate();
+    // Regenerate session for security
+    $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+    // Response for JavaScript (Door animation)
+    if ($request->expectsJson()) {
+
+        $request->session()->forget('url.intended');
+
+        return response()->json([
+            'authenticated' => true,
+            'redirect' => route('dashboard', absolute: false),
+        ]);
     }
+
+    // Normal login without JavaScript
+    return redirect()->intended(route('dashboard', absolute: false));
+}
 
     /**
      * Destroy an authenticated session.

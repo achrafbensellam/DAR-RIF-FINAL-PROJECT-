@@ -18,3 +18,4 @@ import './rental-filters';
 import './entry-door';
 import './register-keys';
 import './recovery';
+import './profile';

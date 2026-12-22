@@ -13,7 +13,7 @@ class HouseController extends Controller
 {
     public function index(Request $request)
     {
-        $today = now('Africa/Casablanca')->toDateString();
+        $today = now('Africa/Casablanca')->addDay()->toDateString();
         $validator = Validator::make($request->query(), [
             'neighborhood' => ['nullable', 'string', 'max:255', 'exists:neighborhoods,name'],
             'guests' => ['nullable', 'integer', 'min:1'],
@@ -70,7 +70,8 @@ class HouseController extends Controller
                 ->whereDoesntHave('blockedDates', fn ($q) => $q
                     ->where('start_date', '<', $end)->where('end_date', '>', $start))
                 ->whereDoesntHave('housebookings', fn ($q) => $q
-                    ->whereNotIn('status', ['cancelled', 'canceled', 'rejected', 'declined', 'expired'])
+                    ->where(fn ($busy) => $busy->where('status','confirmed')
+                        ->orWhere(fn ($hold) => $hold->where('status','pending')->where('created_at','>', now()->subHours(48))))
                     ->where('start_date', '<', $end)->where('end_date', '>', $start));
 
             $summer = $this->summerNightsBefore($until) - $this->summerNightsBefore($from);
@@ -110,4 +111,3 @@ class HouseController extends Controller
         return $year * 62 + max(0, min(62, $elapsed));
     }
 }
-

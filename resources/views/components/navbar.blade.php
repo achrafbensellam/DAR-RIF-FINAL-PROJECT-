@@ -108,8 +108,8 @@
                                   hover:bg-slate-100">
                             My profile
                         </a>
-
-                        @if (auth()->user()->role === 'client')
+                        @include('components.role-menu')
+                        {{-- @if (auth()->user()->role === 'client')
                             <a href="{{ url('/favorites') }}"
                                 class="block rounded-xl px-4 py-3
                                       hover:bg-slate-100">
@@ -121,7 +121,7 @@
                                       hover:bg-slate-100">
                                 My trips
                             </a>
-                        @endif
+                        @endif --}}
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -167,7 +167,7 @@
                 Home
             </a>
 
-            <a href="{{ route('houses.index') }}" class="nav-link">
+            <a href="{{ route('houses.index') }}" class="mobile-link">
                 Houses
             </a>
 
@@ -188,8 +188,8 @@
                 <a href="{{ route('profile.edit') }}" class="mobile-link">
                     My profile
                 </a>
-
-                @if (auth()->user()->role === 'client')
+                @include('components.role-menu')
+                {{-- @if (auth()->user()->role === 'client')
                     <a href="{{ url('/favorites') }}" class="mobile-link">
                         My favorites
                     </a>
@@ -197,7 +197,7 @@
                     <a href="{{ url('/trips') }}" class="mobile-link">
                         My trips
                     </a>
-                @endif
+                @endif --}}
 
             @endauth
 

@@ -1,18 +1,23 @@
 @props(['house'])
 @php
+    $detailsUrl = route('houses.show', ['house'=>$house->id] + array_filter(request()->only(['start_date','end_date','guests']), 'is_scalar'));
     $cover = $house->photos->sortBy('position')->pluck('path')
         ->first(fn ($path) => filled($path) && $path !== 'houses/default.jpg') ?? 'houses/default.jpg';
 @endphp
 
 <article data-house-card class="group min-w-0 rounded-[22px] bg-white p-2.5 shadow-[0_4px_24px_rgba(7,34,55,.06)] ring-1 ring-slate-200/70 hover:shadow-lg motion-safe:transition-shadow">
-    <div class="flex h-full flex-col">
-        <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+    <div class="relative flex h-full flex-col">
+        @include('components.favorite-heart', ['house'=>$house,'onFavorites'=>false])
+        <button hidden type="button" data-open aria-label="Quick preview of {{ $house->title }}" class="absolute right-3 top-16 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-[#072237] shadow-sm">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <a href="{{ $detailsUrl }}" class="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
             <img src="{{ asset($cover) }}" data-fallback="{{ asset('houses/default.jpg') }}" alt="{{ $house->title }}" loading="lazy"
                  class="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105">
             <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold capitalize text-[#072237]">{{ $house->type }}</span>
-        </div>
+        </a>
         <div class="flex flex-1 flex-col px-2 pb-2 pt-4 text-[#072237]">
-            <h3 class="truncate text-lg font-extrabold tracking-tight" title="{{ $house->title }}">{{ $house->title }}</h3>
+            <h3 class="truncate text-lg font-extrabold tracking-tight" title="{{ $house->title }}"><a href="{{ $detailsUrl }}">{{ $house->title }}</a></h3>
             <p class="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><svg class="h-4 w-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> {{ $house->neighborhood?->name ?? 'Al Hoceima' }}</p>
             <div class="my-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-slate-700">
                 <span class="flex items-center gap-1"><svg class="h-4 w-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V5m0 12h20v3m0-3v-4q0-3-3-3h-8v7M2 14h9M9 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> {{ $house->beds }} {{ $house->beds == 1 ? 'bed' : 'beds' }}</span>
@@ -29,8 +34,8 @@
             </div>
             <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                 <p><strong class="text-lg font-extrabold">{{ rtrim(rtrim(number_format($house->search_rate ?? $house->price_per_night, 2), '0'), '.') }} MAD</strong> <span class="text-xs text-slate-500">/ night</span></p>
-                <button type="button" data-open hidden aria-label="View details for {{ $house->title }}"
-                    class="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[#072237] text-white hover:bg-cyan-800 focus-visible:ring-4 focus-visible:ring-cyan-300"><svg class="h-4 w-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+                <a class="rounded-full bg-[#072237] px-4 py-3 text-sm font-bold text-white" href="{{ $detailsUrl }}">Details →</a>
+
             </div>
         </div>
     </div>
@@ -46,6 +51,7 @@
                 @empty
                     <span>Facilities not listed yet.</span>
                 @endforelse</div>
+            <a href="{{ $detailsUrl }}" class="block rounded-full bg-[#25CDF7] p-3 text-center font-bold">View details & availability →</a>
         </div>
     </dialog>
 </article>

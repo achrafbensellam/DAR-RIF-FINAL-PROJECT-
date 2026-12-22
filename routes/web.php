@@ -9,9 +9,17 @@ Route::get('/', function () {
     return view('pages.home');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard', function () {
+//     return view('dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
+require __DIR__.'/dashboards.php';
+require __DIR__.'/owner-houses.php';
+require __DIR__.'/public-stays.php';
+require __DIR__.'/owner-bookings.php';
+require __DIR__.'/client-trips.php';
+require __DIR__.'/client-favorites.php';
+require __DIR__.'/owner-blocked-dates.php';
+require __DIR__.'/owner-reviews.php';
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

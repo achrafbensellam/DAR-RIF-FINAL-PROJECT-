@@ -26,9 +26,14 @@ class HouseBooking extends Model
     #[Override]
     protected function casts():array{
         return[
-            'start_date'=>'date',
-            'end_date'=>'date',
-            'deposit_paid_at'=>'datetime',
+            'start_date' => 'date',
+        'end_date' => 'date',
+        'deposit_paid_at' => 'datetime',
+        'subtotal' => 'decimal:2',
+        'cleaning_fee' => 'decimal:2',
+        'discount' => 'decimal:2',
+        'total' => 'decimal:2',
+        'deposit' => 'decimal:2',
         ];
     }
     public function user(){

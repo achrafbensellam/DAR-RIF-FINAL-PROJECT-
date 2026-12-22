@@ -48,6 +48,7 @@
     </style>
 </head>
 <body>
+    @include('auth.recovery.unlocked')
 <main data-entry class="entry-layout">
     <header class="welcome">
         <a class="home-link mb-6 inline-flex items-center gap-2 text-3xl font-extrabold tracking-tight" href="{{ route('home') }}"><img src="{{ asset('images/logo.png') }}" class="h-10 w-10 rounded-full bg-[#FCFCFC] object-contain" alt=""><span>Dar<span class="text-[#087D9B]">Rif</span></span></a>

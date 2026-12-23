@@ -1,10 +1,10 @@
 <div class="dar-hero">
     <section class="relative isolate overflow-hidden bg-[#072237] py-12 text-left text-white md:py-16 lg:py-20 xl:py-24" aria-label="Al Hoceima gallery">
         <img data-slide class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[64%_center]" src="{{ asset('images/darrif-pool.webp') }}" alt="" fetchpriority="high">
-        <img data-slide class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[64%_center]" src="{{ asset('images/darrif-coast.webp') }}" alt="" hidden>
+        <img data-slide class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[64%_center]" src="{{ asset('images/darrif-coast.webp') }}" alt="">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[#041833]/50 md:bg-transparent md:bg-[linear-gradient(90deg,rgba(4,24,51,.83),rgba(8,32,76,.48)_46%,transparent_82%)]"></div>
         <div class="relative mx-auto w-[92%] max-w-[1320px] lg:w-[88%]">
-            <div class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-900/40 px-4 py-2 text-xs font-semibold md:text-sm"><span class="h-2 w-2 rounded-full bg-[#25cdf7]"></span>Al Hoceima, Morocco</div>
+            <div data-hero-location class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-900/40 px-4 py-2 text-xs font-semibold md:text-sm"><span class="h-2 w-2 rounded-full bg-[#25cdf7]"></span>Al Hoceima, Morocco</div>
             <h1 class="my-4 text-[clamp(2.4rem,10.8vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.05em] lg:text-[clamp(4rem,5.7vw,6.375rem)]">Find your next<br>coastal home</h1>
             <p class="max-w-sm text-base font-medium leading-relaxed md:max-w-xl md:text-lg">Discover apartments and villas for rent along<br class="hidden md:block"> the Mediterranean coast of Al Hoceima.</p>
             <form class="mt-7 grid w-full max-w-[840px] grid-cols-2 items-center gap-2 rounded-3xl bg-white p-3 text-slate-900 shadow-xl md:grid-cols-[1.3fr_1fr_1fr_0.85fr] lg:grid-cols-[1.35fr_1fr_1fr_0.85fr_auto] lg:gap-0 lg:rounded-full lg:p-2" id="finder" role="search" method="GET" action="{{ route('houses.index') }}">

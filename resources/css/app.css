@@ -149,3 +149,45 @@ html {
         transform: none;
     }
 }
+/* Keep the terrace opaque underneath the coast during the crossfade. */
+.dar-hero [data-slide] + [data-slide] {
+    opacity: 0;
+}
+
+.dar-hero [data-slide].is-active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dar-hero [data-slide] {
+        animation: dar-hero-zoom 4.8s ease-out;
+        transition: opacity 850ms ease-in-out;
+    }
+
+    .dar-hero [data-slide] + [data-slide] {
+        animation: none;
+        transform: scale(1.045);
+        transition: opacity 850ms ease-in-out, transform 4.8s ease-out;
+    }
+
+    .dar-hero [data-slide].is-active {
+        transform: scale(1);
+    }
+
+    .dar-hero :is([data-hero-location], h1, h1 + p, #finder) {
+        animation: dar-hero-enter 750ms cubic-bezier(.22, 1, .36, 1) backwards;
+    }
+
+    .dar-hero h1 { animation-delay: 80ms; }
+    .dar-hero h1 + p { animation-delay: 160ms; }
+    .dar-hero #finder { animation-delay: 240ms; }
+    .dar-hero #finder:focus-within { animation: none; }
+}
+
+@keyframes dar-hero-enter {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes dar-hero-zoom {
+    from { transform: scale(1.045); }
+}

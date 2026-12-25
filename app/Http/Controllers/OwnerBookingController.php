@@ -101,7 +101,7 @@ class OwnerBookingController extends Controller
                     $this->reject('This deposit cannot be recorded. Refresh the booking.');
                 }
                 $target->update(['deposit_paid_at'=>$now, 'updated_at'=>$now]);
-                return "Deposit receipt recorded for #$row->id.";
+                return 'Deposit receipt recorded.';
             }
             if ($row->status !== 'pending') {
                 $this->reject('This request is no longer pending.');
@@ -125,11 +125,14 @@ class OwnerBookingController extends Controller
             }
             $state = $action === 'confirm' ? 'confirmed' : 'refused';
             $target->update(['status'=>$state,'updated_at'=>$now]);
-            return "Booking #$row->id $state.";
+            return $state === 'confirmed' ? 'Booking confirmed' : 'Booking declined';
         }, 3);
 
         if (!$message) {
             $this->reject('The 48-hour deadline passed. The request was declined automatically.');
+        }
+        if ($action !== 'deposit' && request()->boolean('from_dashboard')) {
+            return to_route('owner.dashboard')->withFragment('requests');
         }
         $status = $action === 'refuse' ? 'refused' : 'confirmed';
         // Keep the changed row selected even when it belongs on a later page.

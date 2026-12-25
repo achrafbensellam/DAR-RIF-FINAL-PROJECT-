@@ -7,8 +7,9 @@
     $selected = (array) old('amenities', session()->hasOldInput() ? [] : ($editing ? $house->amenities->modelKeys() : []));
 @endphp
 <section data-host class="mx-auto w-[92%] max-w-4xl py-9 text-[#072237]">
-    <a class="font-bold text-[#087D9B]" href="{{ route('owner.houses.index') }}">← Manage homes</a>
+    @include('owner.dashboard-link')
     <h1 class="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $editing ? 'Edit home' : 'Add a home' }}</h1>
+    @include('owner.houses.moderation')
     @if($errors->any())
         <p role="alert" class="mt-4 rounded-xl bg-red-50 p-4 text-red-800">Check the highlighted fields and reselect any new photos.</p>
     @endif

@@ -23,6 +23,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    @auth
+        <meta name="presence" content="{{ route('presence.touch') }}" data-token="{{ csrf_token() }}">
+    @endauth
 </head>
 
 <body>

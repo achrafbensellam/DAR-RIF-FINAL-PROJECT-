@@ -83,7 +83,7 @@ class PublicStayController extends Controller
     {
         abort_if($request->user()->id == $house->user_id,403);
         $request->validate(['quoted_total'=>['required','numeric'],'message'=>['nullable','string','max:1000']]);
-        $id = DB::transaction(function () use ($request,$house) {
+        DB::transaction(function () use ($request,$house) {
             // Acquire the SQLite write lock before reading availability.
             if (DB::connection()->getDriverName() === 'sqlite') {
                 DB::table('houses')->where('id',$house->id)->update(['id'=>DB::raw('id')]);
@@ -97,12 +97,12 @@ class PublicStayController extends Controller
             }
             DB::table('house_bookings')->where('house_id',$fresh->id)->where('status','pending')
                 ->where('created_at','<=',now()->subHours(48))->update(['status'=>'refused','updated_at'=>now()]);
-            return DB::table('house_bookings')->insertGetId($dates + $amounts + [
+            DB::table('house_bookings')->insert($dates + $amounts + [
                 'house_id'=>$fresh->id,'user_id'=>$request->user()->id,'message'=>$request->input('message'),
                 'status'=>'pending','created_at'=>now(),'updated_at'=>now(),
             ]);
         }, 3);
-        return to_route('houses.show',$house)->with('stay_success',"Request #$id sent. The host has 48 hours to respond. No payment was taken.");
+        return to_route('houses.show',$house)->with('stay_success', true);
     }
 
     public function favorite(Request $request, House $house)

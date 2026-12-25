@@ -32,10 +32,46 @@
         $end = new DateTimeImmutable($trip->end_date);
         $dates = $start->format($start->format('Y-m') === $end->format('Y-m') ? 'j' : 'j M Y').' – '.$end->format('j M Y');
     }
+    $photo = auth()->user()->photo;
+    $tones = [
+        'calendar'=>'bg-cyan-50 text-cyan-700', 'bag'=>'bg-emerald-50 text-emerald-700',
+        'heart'=>'bg-rose-50 text-rose-600', 'star'=>'bg-amber-50 text-amber-600',
+    ];
 @endphp
+
+@section('client-bell')
+    <button type="button" popovertarget="client-alerts" aria-label="Booking notifications"
+        class="relative grid size-11 place-items-center rounded-full text-[#072237] hover:bg-cyan-50">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4ZM10 21h4M12 2v1"/>
+        </svg>
+        <span hidden data-alert-dot class="absolute right-2 top-2 size-2.5 rounded-full border-2 border-white bg-rose-500"></span>
+    </button>
+@endsection
+
+<aside popover id="client-alerts" data-client="{{ auth()->id() }}" aria-label="Notifications" class="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-[#072237] shadow-xl">
+    <h2 class="mb-3 text-lg font-extrabold">Notifications</h2>
+    @forelse($notifications as $notice)
+        <a href="{{ $futureUrl }}" data-booking-alert="{{ $notice->id }}" class="mb-2 flex items-center gap-3 rounded-xl bg-cyan-50 p-3 hover:bg-cyan-100">
+            <span class="rounded-full bg-emerald-100 px-2 py-1 text-emerald-800" aria-hidden="true">✓</span>
+            <span class="min-w-0 break-words"><strong class="block">Booking confirmed</strong>{{ $notice->title }}
+                <small class="block text-slate-600">{{ date('j M Y', strtotime($notice->start_date)) }} – {{ date('j M Y', strtotime($notice->end_date)) }}</small>
+            </span>
+            <span class="ml-auto shrink-0 rounded-full bg-white px-2 py-1 text-xs font-bold text-slate-600" data-read-label hidden>✓ Read</span>
+            <span class="ml-auto" data-unread-arrow aria-hidden="true">›</span>
+        </a>
+    @empty
+        <p class="text-sm text-slate-600">No notifications.</p>
+    @endforelse
+</aside>
 <style>
+#client-alerts [data-read]{background:#f1f5f9;color:#475569}
+#client-alerts [data-read]:hover{background:#e2e8f0}
+#client-alerts [data-read] [data-unread-arrow]{display:none}
+#client-alerts{position:fixed;inset:84px max(4vw,calc((100vw - 1280px)/2)) auto auto;margin:0;width:min(92vw,340px);overflow-wrap:anywhere}
+main:has(#dr-client){background:linear-gradient(#edf7fb,#f7fafc)}
 #dr-client{color:#072237;overflow-wrap:anywhere}
-#dr-client .dc-card{border-radius:19px;border:1px solid #dbe4eb;background:white;min-width:0}
+#dr-client .dc-card{box-shadow:0 5px 16px #07223709;border-radius:16px;border:1px solid #dbe7ed;background:white;min-width:0}
 #dr-client .dc-title{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;margin-bottom:14px;min-height:38px}
 #dr-client .dc-title h2{font-size:clamp(21px,2vw,28px);font-weight:800;line-height:1.2;letter-spacing:-.04em}
 #dr-client .dc-title a{font-weight:800;font-size:14px;color:#087d9b;padding:6px 0}
@@ -55,7 +91,7 @@
  #dr-client a.dc-card:hover{transform:translateY(-3px);border-color:#087d9b}
  #dr-client a:hover .dc-photo img{transform:scale(1.04)}
 }
-#dr-client{display:flex;flex-direction:column;gap:clamp(26px,3vw,42px);width:92%;max-width:1280px;margin:0 auto;padding:24px 0 64px}
+#dr-client{display:flex;flex-direction:column;gap:clamp(22px,2vw,30px);width:92%;max-width:1280px;margin:0 auto;padding:24px 0 64px}
 #dr-client>*{min-width:0}
 #dr-client .dc-title{margin-bottom:12px}
 #dr-client .dc-stats,#dr-client .dc-saved-grid,#dr-client .dc-bottom{display:grid;gap:clamp(14px,1.6vw,24px);grid-template-columns:minmax(0,1fr)}
@@ -70,10 +106,10 @@
 #dr-client .dc-saved-grid .dc-photo{aspect-ratio:16/10;border-radius:0}
 #dr-client .dc-saved-grid h3{font-size:clamp(17px,1.5vw,20px)}
 #dr-client .dc-bottom>section{display:flex;flex-direction:column;min-width:0;align-self:start;width:100%}
-#dr-client .dc-bottom .dc-card{min-height:178px;margin-bottom:0}
+#dr-client .dc-bottom .dc-card{min-height:146px;margin-bottom:0}
 #dr-client .dc-bottom article+article{margin-top:16px}
 #dr-client .dc-recommend{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr) 20px;align-items:center;gap:16px;padding:10px 18px 10px 10px}
-#dr-client .dc-recommend .dc-photo{height:156px;aspect-ratio:auto;position:relative}
+#dr-client .dc-recommend .dc-photo{height:124px;aspect-ratio:auto;position:relative}
 #dr-client .dc-recommend img{position:absolute;inset:0}
 #dr-client .dc-recommend svg{display:block}
 #dr-client .dc-recommend div+div{padding:0}
@@ -112,17 +148,31 @@
             @endforeach
         </defs>
     </svg>
-    <header class="relative isolate overflow-hidden rounded-3xl bg-[#072237] px-5 py-9 sm:p-12">
+    <header class="relative isolate grid grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 overflow-hidden rounded-2xl bg-[#072237] px-4 py-8 text-white sm:gap-6 sm:px-9 sm:py-12">
         <img alt="" src="{{ asset('darrif/client-coast.webp') }}" class="absolute inset-0 -z-20 h-full w-full object-cover">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#072237] via-[#072237]/65 to-[#072237]/10"></div>
-        <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Welcome back,<br>{{ $firstName }}!</h1>
-        <a class="dc-pill mt-6 bg-[#25CDF7] hover:bg-cyan-300" href="{{ route('houses.index') }}">Explore homes <svg width="21" height="21" aria-hidden="true"><use href="#dc-arrow"/></svg></a>
+        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#072237] via-[#072237]/75 to-[#072237]/20"></div>
+        <a href="{{ route('profile.edit') }}#profile-photo" aria-label="Edit profile photo"
+            class="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-white bg-cyan-100 text-3xl font-extrabold text-[#072237] shadow-md sm:size-24 lg:size-28">
+            {{ mb_strtoupper(mb_substr($firstName,0,1)) }}
+            @if(filled($photo))
+                <img alt="" class="absolute inset-0 size-full object-cover" src="{{ asset('storage/'.ltrim($photo,'/')) }}">
+            @endif
+        </a>
+        <div>
+            <p class="text-xs font-bold uppercase tracking-[.18em]">My dashboard</p>
+            <h1 class="my-2 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Welcome back, {{ $firstName }}</h1>
+            <p class="text-sm font-medium sm:text-lg">Your trips, saved homes and reviews in one place.</p>
+        </div>
+        <a href="{{ route('houses.index') }}" class="col-span-2 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-white px-6 py-3 font-extrabold text-[#072237] shadow-lg transition-colors hover:bg-cyan-50 focus-visible:ring-4 focus-visible:ring-cyan-300 sm:justify-self-start lg:col-span-1">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#087D9B" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-3 6-5 2 3-6Z"/></svg>
+            Explore homes
+            <svg width="22" height="22" class="text-[#087D9B]" aria-hidden="true"><use href="#dc-arrow"/></svg>
+        </a>
     </header>
-
     <div class="dc-stats">
         @foreach($stats as [$icon,$label,$value,$link])
             <a href="{{ $link }}" data-stat class="dc-card flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-4 xl:p-6">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cyan-50 text-[#087D9B] sm:h-14 sm:w-14">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl {{ $tones[$icon] }} sm:h-14 sm:w-14">
                     <svg width="27" height="27" aria-hidden="true"><use href="#dc-{{ $icon }}"/></svg>
                 </span>
                 <span><strong class="block text-3xl font-extrabold tracking-tight">{{ $value }}</strong><span class="text-sm font-semibold">{{ $label }}</span></span>
@@ -137,20 +187,24 @@
                 <a href="{{ $tripsUrl }}">All trips →</a>
             </div>
             @if($trip)
-                <article class="dc-card dc-trip flex-1 gap-2 p-2">
+                <article class="dc-card dc-trip flex-1 overflow-hidden">
                     <div class="dc-photo relative aspect-[16/9] sm:aspect-auto sm:min-h-60">
                         <img class="absolute inset-0" src="{{ $trip->cover ? asset($trip->cover) : $fallback }}" data-fallback="{{ $fallback }}" alt="">
                     </div>
-                    <div class="min-w-0 self-center p-3 sm:py-5">
+                    <div class="min-w-0 self-center p-5">
                         <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Confirmed</span>
                         <h3 class="mb-3 mt-4 text-2xl font-extrabold tracking-tight">{{ $trip->title }}</h3>
-                        @foreach(['pin'=>($trip->area ? $trip->area.', ' : '').'Al Hoceima', 'calendar'=>$dates] as $icon=>$value)
-                            <p class="mt-2 flex items-center gap-2 text-sm font-medium">
-                                <svg width="19" height="19" class="text-[#087D9B]" aria-hidden="true"><use href="#dc-{{ $icon }}"/></svg>
-                                {{ $value }}
-                            </p>
-                        @endforeach
-                        <a href="{{ $futureUrl }}" data-view-trip="dc-trip" class="dc-pill mt-5 bg-[#072237] text-sm text-white hover:bg-[#087D9B]">View trip →</a>
+                        <p class="mb-3 flex items-center gap-2 text-sm">
+                            <svg width="18" height="18" class="text-[#087D9B]" aria-hidden="true"><use href="#dc-pin"/></svg>
+                            {{ $trip->area ? $trip->area.', ' : '' }}Al Hoceima
+                        </p>
+                        <dl class="space-y-2 border-t border-slate-100 pt-3 text-sm">
+                            @foreach(['Check-in'=>$start,'Check-out'=>$end] as $label=>$date)
+                                <div class="flex flex-wrap justify-between gap-1"><dt>{{ $label }}</dt><dd class="font-bold">{{ $date->format('j M Y') }}</dd></div>
+                            @endforeach
+                        </dl>
+                        <p class="mt-2 text-sm">{{ $trip->nights }} {{ Str::plural('night',$trip->nights) }} · {{ $trip->guests }} {{ Str::plural('guest',$trip->guests) }}</p>
+                        <a href="{{ $futureUrl }}" data-view-trip="dc-trip" class="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl bg-[#087D9B] font-bold text-white hover:bg-[#072237]">View trip →</a>
                     </div>
                 </article>
                 <dialog id="dc-trip" aria-labelledby="dc-name">
@@ -158,7 +212,7 @@
                         <h3 id="dc-name" class="text-2xl font-extrabold">{{ $trip->title }}</h3>
                         <button type="button" aria-label="Close trip" class="h-11 w-11 shrink-0 rounded-full bg-slate-100 text-2xl" autofocus>×</button>
                     </div>
-                    <p class="mb-4 text-sm text-slate-600">Confirmed · Booking #{{ $trip->id }}</p>
+                    <p class="mb-4 text-sm text-slate-600">Confirmed</p>
                     <dl>
                         @foreach(['Check-in'=>$start->format('j M Y'),'Check-out'=>$end->format('j M Y'),'Guests'=>$trip->guests,'Nights'=>$trip->nights,'Total'=>$price($trip->total).' MAD'] as $name=>$value)
                             <div class="flex flex-wrap justify-between gap-2 border-t border-slate-100 py-3"><dt>{{ $name }}</dt><dd class="font-bold">{{ $value }}</dd></div>

@@ -27,6 +27,8 @@ class ClientDashboardController extends Controller
         $confirmed = (clone $bookings)->where('b.status', 'confirmed')
             ->whereDate('b.end_date', '>=', $today);
         $upcoming = (clone $confirmed)->whereDate('b.start_date', '>=', $today)->count();
+        $notifications = (clone $confirmed)->join('houses as h', 'h.id', '=', 'b.house_id')
+            ->orderByDesc('b.id')->get(['b.id', 'h.title', 'b.start_date', 'b.end_date']);
         $trip = $confirmed->join('houses as h', 'h.id', '=', 'b.house_id')
             ->leftJoin('neighborhoods as n', 'n.id', '=', 'h.neighborhood_id')
             ->select('b.id', 'b.start_date', 'b.end_date', 'b.guests', 'b.nights', 'b.total', 'h.title', 'n.name as area')
@@ -67,7 +69,7 @@ class ClientDashboardController extends Controller
         }
 
         return response()->view('client.dashboard', compact(
-            'firstName','today','total','upcoming','trip','savedCount','favorites',
+            'notifications','firstName','today','total','upcoming','trip','savedCount','favorites',
             'sqlite','suggestion','reviews','allReviews'
         ))->header('Cache-Control','private, no-store');
     }

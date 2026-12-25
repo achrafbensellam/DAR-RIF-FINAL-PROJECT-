@@ -88,6 +88,12 @@ class ProfileController extends Controller
                     abort_unless($current->role === 'owner' && !$current->is_approved && !$current->is_blocked, 403);
                 }
                 $old = $current->$column;
+                if ($proof) {
+                    $current->owner_rejection_reason = null;
+                    $current->owner_submitted_at = now();
+                    $current->owner_reviewed_at = null;
+                    $current->owner_reviewed_by = null;
+                }
                 $current->$column = $path;
                 $current->saveOrFail();
                 return $old;

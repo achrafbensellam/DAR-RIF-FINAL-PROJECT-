@@ -28,7 +28,7 @@
     <header class="relative isolate overflow-hidden rounded-3xl bg-[#072237] p-6 text-white sm:p-10">
         <img src="{{ asset('darrif/coast.webp') }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover">
         <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#072237] via-[#072237]/60 to-transparent"></div>
-        <a href="{{ route('owner.houses.index') }}" class="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline">← Owner dashboard</a>
+        @include('owner.dashboard-link')
         <h1 class="mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl">Guest reviews</h1>
     </header>
     @if(session('reply_notice'))

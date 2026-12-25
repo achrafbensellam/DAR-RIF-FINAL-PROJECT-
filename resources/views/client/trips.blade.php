@@ -212,7 +212,7 @@ body:has(#dr-trips .dr-review[open]){overflow:hidden}
         </article>
         <dialog id="view-{{ $id }}" aria-labelledby="title-{{ $id }}">
             <div class="dt-line">
-                <span class="dt-status dt-{{ $trip->status }}">{{ $symbol }} {{ $badge }} · #{{ $id }}</span>
+                <span class="dt-status dt-{{ $trip->status }}">{{ $symbol }} {{ $badge }}</span>
                 <button type="button" data-close-trip class="dt-close" aria-label="Close details">×</button>
             </div>
             <h2 id="title-{{ $id }}" class="mt-3">{{ $trip->title }}</h2>
@@ -233,6 +233,9 @@ body:has(#dr-trips .dr-review[open]){overflow:hidden}
                     <p class="text-amber-800">No deposit payment recorded.</p>
                 @endif
             </dl>
+            @include('components.booking-cancellation', [
+    'reservation' => $trip
+])
             @if(filled($trip->message))
                 <p class="mb-3 text-sm"><strong>Your message</strong><br>{{ $trip->message }}</p>
             @endif
@@ -254,7 +257,7 @@ body:has(#dr-trips .dr-review[open]){overflow:hidden}
         </dialog>
         @if($trip->canCancel)
             <dialog id="cancel-{{ $id }}" aria-labelledby="cancel-title-{{ $id }}">
-                <h2 id="cancel-title-{{ $id }}">Cancel booking #{{ $id }}?</h2>
+                <h2 id="cancel-title-{{ $id }}">Cancel booking for {{ $trip->title }}?</h2>
                 <p class="mt-3 font-bold">{{ $trip->title }} · {{ $date($trip->start_date) }}</p>
                 <p class="my-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">{{ $policyText }}</p>
                 <form action="{{ route('trips.cancel',$id) }}" method="POST">

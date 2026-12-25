@@ -92,6 +92,7 @@
 #dr-stay .dr-line{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;margin-bottom:12px;font-size:14px}
 #dr-stay .dr-line :last-child{font-weight:700}
 #dr-stay .dr-submit{display:flex;align-items:center;justify-content:center;border-radius:999px;background:#25cdf7;color:#072237;min-height:54px;font-size:17px;font-weight:800;width:100%;margin-top:18px}
+#dr-stay .dr-submit[data-sent]:disabled{background:#047857;color:white;gap:9px;cursor:default;opacity:1}
 #dr-stay .dr-submit:disabled{background:#e0f6fc;color:#36586e;cursor:not-allowed}
 #dr-stay [hidden]{display:none!important}
 #dr-stay .dr-top{margin:12px 0 22px}
@@ -127,9 +128,6 @@
             <a href="{{ route('houses.index',['neighborhood'=>$house->neighborhood->name]) }}">{{ $house->neighborhood->name }}</a>
         @endif
     </nav>
-    @if(session('stay_success'))
-        <p role="status" class="my-5 rounded-xl bg-emerald-50 p-5 font-semibold text-emerald-900">{{ session('stay_success') }}</p>
-    @endif
     <header class="dr-top">
         <div class="min-w-0">
             <h1>{{ $house->title }}</h1>
@@ -285,8 +283,15 @@
                         <summary class="cursor-pointer py-2 font-semibold">Add a message to the host (optional)</summary>
                         <textarea class="w-full rounded-xl border-slate-300" name="message" aria-label="Message to host" rows="3" maxlength="1000">{{ old('message') }}</textarea>
                     </details>
-                    <button class="dr-submit" type="submit" disabled>Request to book →</button>
-                    <p class="mt-3 text-center text-sm text-slate-600">You won’t be charged yet.</p>
+                    <button class="dr-submit" type="submit" disabled @if(session('stay_success')) data-sent @endif>
+                        @if(session('stay_success'))
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                            Request sent
+                        @else
+                            Request to book →
+                        @endif
+                    </button>
+                    <p data-booking-note class="mt-3 text-center text-sm text-slate-600">{{ session('stay_success') ? 'The host has 48 hours to respond. No payment was taken.' : 'You won’t be charged yet.' }}</p>
                 @elseif($guest)
                     <a class="dr-submit" data-resume href="{{ route('houses.resume',$house) }}">Log in to book →</a>
                 @else

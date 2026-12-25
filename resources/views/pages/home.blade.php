@@ -11,4 +11,5 @@
     <x-why-darrif />
       <x-customer-reviews :reviews="$reviews" />
       <x-become-a-host />
+      <x-home-faq />
 @endsection

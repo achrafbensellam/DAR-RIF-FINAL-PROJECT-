@@ -67,7 +67,7 @@
 }
 </style>
 <section id="dr-availability">
-    <a class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#087D9B] hover:underline" href="{{ route('owner.dashboard') }}">← Owner dashboard</a>
+    @include('owner.dashboard-link')
     <header class="av-row mb-6 mt-3">
         <h1>Availability calendar</h1>
         @if($house)

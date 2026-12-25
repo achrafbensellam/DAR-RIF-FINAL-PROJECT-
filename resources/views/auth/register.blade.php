@@ -45,18 +45,29 @@
             <img src="{{ asset('signup/keys.webp') }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full">
             <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1672 941" preserveAspectRatio="none" fill="none">
                 <defs>
-                    <linearGradient id="brass"><stop stop-color="#895018"/><stop offset=".2" stop-color="#ffdb80"/><stop offset=".45" stop-color="#fff4c7"/><stop offset=".7" stop-color="#edaf45"/><stop offset="1" stop-color="#995717"/></linearGradient>
-                    <g id="key">
-                        <path fill="url(#brass)" stroke="#734416" stroke-width=".85" fill-rule="evenodd" d="M-3 14V39L0 43L5 38L3 35L6 32L3 29L6 26L3 23V14C15 10 11 -3 0 -3C-11 -3 -15 10 -3 14ZM-3 2a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
-                        <path d="M-1.4 15V38" stroke="#96642d"/>
+                    <linearGradient id="silver" x2="98%" y2="9%">
+                        <stop stop-color="#555e63"/><stop offset=".12" stop-color="#f6f8f9"/><stop offset=".32" stop-color="#979fa4"/><stop offset=".62" stop-color="#f6f8f9"/><stop offset=".88" stop-color="#555e63"/><stop offset="1" stop-color="#979fa4"/>
+                    </linearGradient>
+                    <linearGradient id="brass" x2="98%" y2="9%">
+                        <stop stop-color="#72512c"/><stop offset=".12" stop-color="#ffedb8"/><stop offset=".32" stop-color="#c58d46"/><stop offset=".62" stop-color="#ffedb8"/><stop offset=".88" stop-color="#72512c"/><stop offset="1" stop-color="#c58d46"/>
+                    </linearGradient>
+                    <g id="key-brass">
+                        <path fill="url(#brass)" stroke="#392c20" stroke-width=".55" fill-rule="evenodd" d="M-9 0Q0 -7 9 0L10 7 4 14 5 16H3.4V22L1 25 3.4 28 2 30 3.4 33 1 36 3.4 40L0 44 -3.6 40V16H-5L-4 14 -10 7Z M-3 2a3 1.9 0 1 0 6 0a3 1.9 0 1 0 -6 0"/>
+                        <path stroke="#332515" opacity=".55" d="M-2 16v24M-6 6H6M-5 8H5M-4 10H4"/>
+                        <path stroke="#fff" opacity=".68" stroke-width=".7" d="M-1 17v23M-6 5H6M-5 7H5M-4 9H4"/>
+                    </g>
+                    <g id="key-silver">
+                        <path fill="url(#silver)" stroke="#392c20" stroke-width=".55" fill-rule="evenodd" d="M-9 0Q0 -7 9 0L10 7 4 14 5 16H3.4V22L.4 26 3.4 30 1 35 3.4 38V40L0 44 -3.6 40V16H-5L-4 14 -10 7Z M-3 2a3 1.9 0 1 0 6 0a3 1.9 0 1 0 -6 0"/>
+                        <path stroke="#332515" opacity=".55" d="M-2 16v24M-6 6H6M-5 8H5M-4 10H4"/>
+                        <path stroke="#fff" opacity=".68" stroke-width=".7" d="M-1 17v23M-6 5H6M-5 7H5M-4 9H4"/>
                     </g>
                 </defs>
                 <ellipse data-shadow cx="540" cy="451" rx="26" ry="3" fill="#56280e" opacity=".05"/>
                 <g data-keys transform="translate(538 357)" style="filter:drop-shadow(1px 2px 1px #25190e66)">
-                    <ellipse cx="0" cy="10" rx="7" ry="10" stroke="url(#brass)" stroke-width="2.5"/>
-                    <g data-back transform="translate(-3 18) rotate(14)"><use href="#key"/></g>
-                    <g data-front transform="translate(3 18) rotate(-14)"><use href="#key"/></g>
-                    <path d="M-6 15Q0 26 6 15" stroke="url(#brass)" stroke-width="2"/>
+                    <ellipse cx="0" cy="10" rx="7" ry="10" stroke="url(#silver)" stroke-width="2.5"/>
+                    <g data-back transform="translate(-3 18) rotate(14)"><use href="#key-brass"/></g>
+                    <g data-front transform="translate(3 18) rotate(-14)"><use href="#key-silver"/></g>
+                    <path d="M-6 15Q0 26 6 15" stroke="url(#silver)" stroke-width="2"/>
                 </g>
             </svg>
         </div>

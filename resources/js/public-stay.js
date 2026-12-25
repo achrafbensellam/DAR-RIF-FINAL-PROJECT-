@@ -28,7 +28,7 @@ if (root) {
     const guests = form.elements.guests;
     const price = el('[data-price]');
     const status = el('[data-feedback]');
-    const submit = el('button[type=submit]');
+    const submit = form.querySelector('button[type=submit]');
     const total = form.elements.quoted_total;
     const resume = el('[data-resume]');
     let sequence = 0;
@@ -105,7 +105,14 @@ if (root) {
             clearTimeout(timer);
         }
     }
-    [start,end,guests].forEach(input => input.addEventListener('input',update));
+    [start,end,guests].forEach(input => input.addEventListener('input', () => {
+        if (submit?.hasAttribute('data-sent')) {
+            submit.removeAttribute('data-sent');
+            submit.textContent = 'Request to book →';
+            form.querySelector('[data-booking-note]').textContent = 'You won’t be charged yet.';
+        }
+        update();
+    }));
     form.addEventListener('submit', event => {
         if (!submit || submit.disabled || checked !== params().toString()) {
             event.preventDefault();
@@ -115,12 +122,17 @@ if (root) {
         submit.textContent = 'Sending request…';
     });
     window.addEventListener('pageshow', e => {
-        if (e.persisted) {
+        if (e.persisted && !submit?.hasAttribute('data-sent')) {
             if (submit) submit.textContent = 'Request to book →';
             update();
         }
     });
-    update();
+    if (submit?.hasAttribute('data-sent')) {
+        status.textContent = '';
+        submit.scrollIntoView({block: 'center'});
+    } else {
+        update();
+    }
     reveal(el('.dr-book'));
     const modal = root.querySelector('dialog');
     if (modal?.showModal) {

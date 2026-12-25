@@ -1,6 +1,6 @@
 import { animate } from 'motion';
 
-const root = document.querySelector('[data-profile]');
+const root = document.querySelector('#account-settings[data-profile]');
 if (root) initProfile(root);
 
 function initProfile(root) {

@@ -69,7 +69,7 @@
 
 <section id="dr-home" data-host>
     <nav aria-label="Listing navigation" class="flex flex-wrap items-center justify-between gap-3 text-sm font-bold">
-        <a class="inline-flex min-h-11 items-center gap-2 text-[#087D9B] hover:underline" href="{{ route('owner.houses.index') }}">← Manage homes</a>
+        @include('owner.dashboard-link')
         <span class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs {{ $live ? 'bg-emerald-50 text-emerald-800' : ($house->is_published ? 'bg-amber-50 text-amber-900' : 'bg-slate-100 text-slate-700') }}">
             <span aria-hidden="true">●</span> {{ $live ? 'Published' : ($house->is_published ? 'In review' : 'Draft') }}
         </span>
@@ -78,11 +78,13 @@
     <header class="dr-top">
         <div class="min-w-0">
             <h1>{{ $house->title }}</h1>
+            @include('owner.houses.moderation')
             <p class="mt-2 flex items-center gap-2 text-sm text-slate-600">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087D9B" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13Z"/><circle cx="12" cy="9" r="3"/></svg>
                 <span>{{ $house->address }} · {{ $house->neighborhood?->name ?? 'Al Hoceima' }}</span>
             </p>
         </div>
+
         @can('manage-house', $house)
             <a class="dr-edit" href="{{ route('owner.houses.edit',$house) }}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>
@@ -164,17 +166,64 @@
         </aside>
     </div>
     @can('manage-house', $house)
-        <details class="mt-10 border-t border-slate-200 pt-4">
-            <summary class="cursor-pointer py-3 text-sm font-bold text-red-700">Delete home</summary>
-            <form class="rounded-xl bg-red-50 p-5" method="POST" action="{{ route('owner.houses.destroy',$house) }}">
-                @csrf
-                @method('DELETE')
-                <label class="flex items-center gap-3"><input type="checkbox" required> Permanently remove this home, its photos and saved favorites.</label>
-                <button class="mt-4 rounded-full bg-red-700 px-5 py-3 font-bold text-white">Confirm deletion</button>
-            </form>
-        </details>
+        <div class="mt-10 border-t border-slate-200 pt-5">
+            <button id="open-delete-home" type="button" aria-haspopup="dialog" class="rounded-full border border-red-200 px-5 py-3 font-bold text-red-700 hover:bg-red-50">Delete home</button>
+        </div>
     @endcan
 </section>
+@can('manage-house', $house)
+    <dialog id="delete-home" aria-labelledby="delete-title" aria-describedby="delete-warning"
+        class="m-auto max-h-[92dvh] w-[92%] max-w-lg overflow-y-auto rounded-3xl bg-white p-5 text-[#072237] shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm sm:p-7">
+        <div class="flex items-center justify-between">
+            <span class="grid size-14 place-items-center rounded-full bg-rose-50 text-rose-600">
+                <svg id="delete-icon" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+            </span>
+            <button type="button" data-dismiss aria-label="Close warning" class="size-11 rounded-full text-2xl text-slate-500 hover:bg-slate-100">×</button>
+        </div>
+        <h2 id="delete-title" class="my-4 text-2xl font-extrabold tracking-tight sm:text-3xl">Delete this home?</h2>
+        <div class="flex items-center gap-4 rounded-2xl bg-slate-50 p-2">
+            <img src="{{ asset($gallery->first()?->path ?: 'houses/default.jpg') }}" alt="" class="h-20 w-24 shrink-0 rounded-xl object-cover sm:w-32">
+            <div class="min-w-0 break-words">
+                <strong class="text-lg">{{ $house->title }}</strong>
+                <p class="text-sm text-slate-600">{{ $house->neighborhood?->name ? $house->neighborhood->name.', ' : '' }}Al Hoceima</p>
+            </div>
+        </div>
+        <p id="delete-warning" class="my-4">This will permanently delete this listing and its photos, and remove it from everyone’s favorites.
+            <strong class="mt-1 block text-red-700">This action cannot be undone.</strong>
+        </p>
+        <form method="POST" action="{{ route('owner.houses.destroy',$house) }}">
+            @csrf
+            @method('DELETE')
+            <label class="flex cursor-pointer items-center gap-3 py-2 font-semibold">
+                <input type="checkbox" autocomplete="off" class="size-5 shrink-0 rounded border-slate-400 text-red-700 focus:ring-red-600" required>
+                I understand and want to delete this home.
+            </label>
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <button type="button" autofocus data-dismiss class="min-h-12 rounded-full border border-slate-300 font-bold hover:bg-slate-50">Cancel</button>
+                <button type="submit" disabled class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-700 font-bold text-white enabled:hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#delete-icon"/></svg>
+                    Delete home
+                </button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+    (() => {
+        const dialog = document.getElementById('delete-home');
+        const checkbox = dialog.querySelector('[type=checkbox]');
+        const submit = dialog.querySelector('[type=submit]');
+        document.getElementById('open-delete-home').addEventListener('click', () => {
+            checkbox.checked = false;
+            submit.disabled = true;
+            dialog.showModal();
+        });
+        checkbox.addEventListener('change', () => submit.disabled = !checkbox.checked);
+        dialog.querySelectorAll('[data-dismiss]').forEach(button => {
+            button.addEventListener('click', () => dialog.close());
+        });
+    })();
+    </script>
+@endcan
 <script>
 (() => {
     const root = document.getElementById('dr-home');

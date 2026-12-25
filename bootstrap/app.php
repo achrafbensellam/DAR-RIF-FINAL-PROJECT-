@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'owner.approved' =>
             \App\Http\Middleware\EnsureOwnerApproved::class,
         ]);
+        $middleware->web(append: [
+    \App\Http\Middleware\RejectBlockedAccount::class,
+]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -20,7 +20,13 @@ require __DIR__.'/client-trips.php';
 require __DIR__.'/client-favorites.php';
 require __DIR__.'/owner-blocked-dates.php';
 require __DIR__.'/owner-reviews.php';
-
+require __DIR__.'/admin-users.php';
+require __DIR__.'/admin-owners.php';
+require __DIR__.'/admin-houses.php';
+require __DIR__.'/admin-bookings.php';
+require __DIR__.'/admin-reviews.php';
+require __DIR__.'/admin-neighborhoods.php';
+require __DIR__.'/admin-amenities.php';
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

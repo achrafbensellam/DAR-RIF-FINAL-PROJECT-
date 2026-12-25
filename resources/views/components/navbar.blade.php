@@ -9,7 +9,7 @@
         {{-- Logo --}}
         <a href="{{ url('/') }}" class="flex items-center gap-2">
 
-            <img src="{{ asset('images/logo.png') }}" alt="" class="size-10 object-contain sm:size-12">
+            <img src="{{ asset('images/logo.png') }}" alt="" class="-mx-2 size-10 scale-150 object-contain sm:size-12">
 
             <span class="text-2xl font-extrabold tracking-tight
                          text-[#072237] sm:text-3xl">
@@ -64,9 +64,13 @@
 
             @auth
 
+                @hasSection('client-bell')
+                    @yield('client-bell')
+                @else
                 <a href="{{ route('dashboard') }}" class="nav-link">
                     Dashboard
                 </a>
+                @endif
 
                 <div class="relative" id="account-container">
 
@@ -141,6 +145,9 @@
 
         </div>
 
+        @hasSection('client-bell')
+            <div class="ml-auto mr-2 lg:hidden">@yield('client-bell')</div>
+        @endif
         {{-- Mobile hamburger button --}}
         <button id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false"
             aria-controls="mobile-menu"

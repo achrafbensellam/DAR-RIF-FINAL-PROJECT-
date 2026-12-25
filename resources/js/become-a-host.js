@@ -1,6 +1,6 @@
 import { animate, inView } from 'motion';
 
-const host = document.querySelector('[data-host]');
+const host = document.querySelector('#become-a-host[data-host]');
 if (host) {
     const rate = host.querySelector('[data-price]');
     const nights = host.querySelector('[data-nights]');

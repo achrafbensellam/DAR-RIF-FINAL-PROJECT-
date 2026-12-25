@@ -105,7 +105,7 @@
 }
 </style>
 <section id="dr-inbox">
-    <a href="{{ route('owner.dashboard') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline"><span class="text-xl text-[#087D9B]">←</span> Owner dashboard</a>
+    @include('owner.dashboard-link')
     <header class="ib-head">
         <h1>Bookings</h1>
         <form action="{{ route('owner.bookings.index') }}" method="GET" class="ib-filters">
@@ -126,7 +126,7 @@
         </form>
     </header>
     @if(session('booking_notice'))
-        <p role="status" class="mb-5 rounded-xl bg-emerald-50 p-4 font-semibold text-emerald-900">{{ session('booking_notice') }}</p>
+        <p role="status" class="mb-5 inline-flex rounded-full bg-emerald-700 px-5 py-3 font-bold text-white">✓ {{ session('booking_notice') }}</p>
     @endif
     @if($errors->any())
         <p role="alert" class="mb-5 rounded-xl bg-red-50 p-4 text-red-800">{{ $errors->first() }}</p>
@@ -217,7 +217,7 @@
                     @endphp
                     <section data-panel="{{ $b->id }}" @if($chosen->id !== $b->id) hidden @endif>
                         <div class="ib-line">
-                            <h2 class="text-xl font-extrabold tracking-tight">Booking #{{ $b->id }}</h2>
+                            <h2 class="text-xl font-extrabold tracking-tight">Booking details</h2>
                             <span class="ib-label" style="color:{{ $ink }};background:{{ $tint }}">{{ $label }}</span>
                         </div>
                         <div class="mt-5 flex items-center gap-4">
@@ -242,6 +242,9 @@
                             @endforeach
                         </div>
                         <p class="mt-4 text-sm font-semibold">{{ $b->nights }} {{ $b->nights==1?'night':'nights' }} · {{ $b->guests }} {{ $b->guests==1?'guest':'guests' }}</p>
+                        @include('components.booking-cancellation', [
+    'reservation' => $b
+])
                         @if(filled($b->message))
                             <blockquote class="mt-4 max-h-36 overflow-auto whitespace-pre-line rounded-xl bg-slate-50 p-4 text-sm leading-6">“{{ $b->message }}”</blockquote>
                         @endif
@@ -264,7 +267,7 @@
                                         @method('PATCH')
                                         <button type="submit" disabled class="ib-button w-full {{ $action==='refuse' ? 'ib-danger' : 'ib-primary' }}"
                                            data-action="{{ $action }}" data-title="{{ $caption }}"
-                                           data-question="{{ $caption }} for {{ $guest }} · #{{ $b->id }}? {{ match($action) {
+                                           data-question="{{ $caption }} for {{ $guest }}? {{ match($action) {
                                                'refuse'=>'The dates will be released.',
                                                'confirm'=>'The stay will be confirmed at '.$cash($b->total).'.',
                                                'deposit'=>'I have received '.$cash($b->deposit).'. This only records the receipt.',

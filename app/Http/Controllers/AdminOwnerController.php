@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DatabaseUploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -48,6 +49,15 @@ class AdminOwnerController extends Controller
         if (!str_starts_with($name,$prefix) ||
             !preg_match('/^[a-zA-Z0-9_-]+\.(pdf|png|jpe?g)$/iD',substr($name,strlen($prefix)))) {
             return null;
+        }
+        if (config('filesystems.database_uploads')) {
+            $bytes = (new DatabaseUploads(true))->get($name);
+            if (!$bytes || strlen($bytes) > 4 * 1024 * 1024) return null;
+            $type = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+            $ext = ['application/pdf'=>'pdf','image/jpeg'=>'jpg','image/png'=>'png'][$type] ?? null;
+            $actual = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+            if (!$ext || $ext !== ($actual === 'jpeg' ? 'jpg' : $actual)) return null;
+            return compact('bytes', 'type', 'ext');
         }
         $root = realpath(storage_path('app/private/darrif'));
         if (!$root) return null;
@@ -103,7 +113,7 @@ class AdminOwnerController extends Controller
         abort_unless($account && hash_equals($this->version($account),$version),404);
         $proof = $this->fileFor($account);
         abort_unless($proof,404);
-        $response = response()->file($proof['file'], [
+        $headers = [
             'Content-Type'=>$proof['type'],
             'Content-Disposition'=>'inline; filename="proof.'.$proof['ext'].'"',
             'X-Content-Type-Options'=>'nosniff',
@@ -111,7 +121,10 @@ class AdminOwnerController extends Controller
             'Content-Security-Policy'=>"frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
             'Referrer-Policy'=>'no-referrer',
             'Cross-Origin-Resource-Policy'=>'same-origin',
-        ]);
+        ];
+        $response = isset($proof['bytes'])
+            ? response($proof['bytes'], 200, $headers)
+            : response()->file($proof['file'], $headers);
         $response->headers->set('Cache-Control','private, no-store, max-age=0');
         return $response;
     }

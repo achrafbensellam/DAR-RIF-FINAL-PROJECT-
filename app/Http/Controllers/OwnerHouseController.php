@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DatabaseUploads;
 use App\Models\{Amenity, House, HouseBooking, HousePhoto, Neighborhood};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Gate, Storage};
@@ -11,6 +12,11 @@ use RuntimeException;
 
 class OwnerHouseController extends Controller
 {
+    private function photosDisk()
+    {
+        return config('filesystems.database_uploads') ? new DatabaseUploads : Storage::disk('public');
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -126,7 +132,7 @@ class OwnerHouseController extends Controller
         $editing = $house->exists;
         try {
             foreach ($request->file('photos', []) as $file) {
-                $path = $file->store('darrif/houses/' . $house->user_id, 'public');
+                $path = $this->photosDisk()->putFile('darrif/houses/' . $house->user_id, $file);
                 if (!$path) {
                     throw ValidationException::withMessages(['photos' => 'Upload failed. Try again.']);
                 }
@@ -209,7 +215,7 @@ return to_route('owner.houses.show', $house)
     {
         foreach ($paths as $path) {
             if (is_string($path) && preg_match('~^storage/darrif/houses/' . $house->user_id . '/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)$~D', $path)) {
-                Storage::disk('public')->delete(substr($path, 8));
+                $this->photosDisk()->delete(substr($path, 8));
             }
         }
     }

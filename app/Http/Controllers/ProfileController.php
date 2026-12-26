@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DatabaseUploads;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,10 @@ class ProfileController extends Controller
     // No public URL or public symlink for identity documents.
     private function disk(bool $proof)
     {
+        if (config('filesystems.database_uploads')) {
+            return new DatabaseUploads($proof);
+        }
+
         return $proof
             ? Storage::build(['driver' => 'local', 'root' => storage_path('app/private/darrif'), 'visibility' => 'private'])
             : Storage::disk('public');
@@ -72,7 +77,7 @@ class ProfileController extends Controller
         }
         $column = $proof ? 'proof_document' : 'photo';
         $request->validate([$column => $proof
-            ? ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']
+            ? ['required', 'file', 'mimes:pdf,jpg,jpeg,png', config('filesystems.database_uploads') ? 'max:4096' : 'max:5120']
             : ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4096,max_height=4096']
         ]);
         $disk = $this->disk($proof);

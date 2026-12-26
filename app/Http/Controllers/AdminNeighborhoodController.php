@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DatabaseUploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -10,6 +11,11 @@ use Throwable;
 
 class AdminNeighborhoodController extends Controller
 {
+    private function photosDisk()
+    {
+        return config('filesystems.database_uploads') ? new DatabaseUploads : Storage::disk('public');
+    }
+
     private const FOLDER = 'darrif/neighborhoods';
 
     private function admin(Request $request): int
@@ -88,7 +94,7 @@ class AdminNeighborhoodController extends Controller
         if (!$photo || !preg_match('~^storage/darrif/neighborhoods/[a-f0-9]{40}\.(jpg|png|webp)$~D',$photo)) return;
         try {
             if (!DB::table('neighborhoods')->where('photo',$photo)->exists()) {
-                Storage::disk('public')->delete(substr($photo,8));
+                $this->photosDisk()->delete(substr($photo,8));
             }
         } catch (Throwable $error) {
             report($error);
@@ -124,7 +130,7 @@ class AdminNeighborhoodController extends Controller
         if ($file = $request->file('photo')) {
             $ext = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$file->getMimeType()] ?? null;
             if (!$ext) throw ValidationException::withMessages(['photo'=>'Choose a JPG, PNG or WebP image.']);
-            $path = Storage::disk('public')->putFileAs(self::FOLDER,$file,bin2hex(random_bytes(20)).'.'.$ext);
+            $path = $this->photosDisk()->putFileAs(self::FOLDER,$file,bin2hex(random_bytes(20)).'.'.$ext);
             if (!$path) throw ValidationException::withMessages(['photo'=>'Image upload failed. Try again.']);
             $new = $values['photo'] = 'storage/'.$path;
         }

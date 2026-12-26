@@ -38,3 +38,6 @@ Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 Route::get('/rentals', [HouseController::class, 'index'])
     ->name('houses.index');
+
+Route::get('/storage/{uploadPath}', \App\Http\Controllers\PublicUploadController::class)
+    ->where('uploadPath', '(avatars/[0-9]+|darrif/houses/[0-9]+|darrif/neighborhoods)/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)');

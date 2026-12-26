@@ -1,0 +1,15 @@
+.env*
+auth.json
+*.sqlite*
+*.log
+vendor/
+node_modules/
+dist/
+storage/
+bootstrap/cache/*.php
+public/storage/
+public/hot
+public/build/
+tests/
+docs/
+.git/
